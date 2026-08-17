@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# specclaw bf-analysis-init — Idempotently ensure .specclaw/analysis/ exists.
+#
+# Called by every bf-analyze / bf-architecture / bf-domain skill as Step 0,
+# after specclaw-ensure-init. Mirrors specclaw-ensure-init's idempotency:
+# if the directory (and its pending-questions.md) already exist, this is a
+# silent no-op.
+#
+# Usage:
+#   specclaw-bf-analysis-init [specclaw_dir]
+#
+# specclaw_dir defaults to .specclaw (in CWD).
+
+set -euo pipefail
+
+SPECCLAW_DIR="${1:-.specclaw}"
+ANALYSIS_DIR="$SPECCLAW_DIR/analysis"
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+
+if [[ ! -d "$SPECCLAW_DIR" ]]; then
+  echo "ERROR: $SPECCLAW_DIR not found — run specclaw-ensure-init first" >&2
+  exit 1
+fi
+
+mkdir -p "$ANALYSIS_DIR"
+
+PENDING_FILE="$ANALYSIS_DIR/pending-questions.md"
+if [[ ! -f "$PENDING_FILE" ]]; then
+  cp "$PLUGIN_ROOT/templates/analysis/pending-questions.md" "$PENDING_FILE"
+  echo "OK: seeded $PENDING_FILE"
+fi
+
+echo "OK: $ANALYSIS_DIR ready"

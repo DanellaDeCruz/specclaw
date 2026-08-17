@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# specclaw bf-next-id — Allocate the next free permanent id for a brownfield
+# analysis document (DR-###, MOD-###, PQ-###, ...).
+#
+# IDs are permanent: this only ever looks at the highest number already used
+# for the given prefix in the given file and returns the next one. It never
+# renumbers or reuses an id, even if earlier ones were later removed.
+#
+# Usage:
+#   specclaw-bf-next-id <file> <prefix>
+#
+# Example:
+#   specclaw-bf-next-id .specclaw/analysis/domain-model.md DR   -> DR-007
+#   specclaw-bf-next-id .specclaw/analysis/module-map.md MOD    -> MOD-001  (file absent/empty)
+
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: specclaw-bf-next-id <file> <prefix>
+
+Scans <file> for existing "<PREFIX>-###" tokens and prints the next free
+one, zero-padded to 3 digits (e.g. DR-008). If <file> does not exist or
+contains no matching tokens, prints "<PREFIX>-001".
+EOF
+  exit 0
+}
+
+[[ "${1:-}" == "-h" || "${1:-}" == "--help" ]] && usage
+
+if [[ $# -lt 2 ]]; then
+  echo "ERROR: Expected 2 arguments: <file> <prefix>" >&2
+  echo "Use --help for usage." >&2
+  exit 1
+fi
+
+FILE="$1"
+PREFIX="$2"
+
+HIGHEST=0
+if [[ -f "$FILE" ]]; then
+  while IFS= read -r num; do
+    num=$((10#$num))
+    if (( num > HIGHEST )); then
+      HIGHEST=$num
+    fi
+  done < <(grep -oE "${PREFIX}-[0-9]{3,}" "$FILE" 2>/dev/null | sed -E "s/^${PREFIX}-//" || true)
+fi
+
+NEXT=$((HIGHEST + 1))
+printf "%s-%03d\n" "$PREFIX" "$NEXT"
