@@ -95,6 +95,38 @@ All commands are namespaced under `/specclaw:`. Most are model-invokable — Cla
 | `/specclaw:status` | Show the project dashboard |
 | `/specclaw:archive <change>` | Archive a completed change |
 | `/specclaw:auto` | Advance the queue of active changes autonomously |
+| `/specclaw:bf-analyze` | *(brownfield, experimental)* Inventory an existing/legacy codebase's stack, entry points, and dependencies |
+| `/specclaw:bf-architecture` | *(brownfield, experimental)* Document an existing/legacy codebase's layers, data flow, and integrations |
+| `/specclaw:bf-domain` | *(brownfield, experimental)* Extract business rules (`DR-###`), a functional spec, and a proposed module map (`MOD-###`) from an existing/legacy codebase |
+
+## Brownfield analysis (experimental)
+
+Before rebuilding or migrating an existing app, run the three brownfield
+analysis commands **in the legacy repo** to document what it actually does,
+grounded in `file:line` evidence rather than guesswork:
+
+```
+> /specclaw:bf-analyze
+  Writes .specclaw/analysis/codebase-report.md — stack, entry points, dependencies.
+
+> /specclaw:bf-architecture
+  Writes .specclaw/analysis/architecture.md — layers, data flow, integrations.
+
+> /specclaw:bf-domain
+  Writes .specclaw/analysis/domain-model.md (DR-### business rules),
+  functional-spec.md, and module-map.md (MOD-### modules, proposed —
+  review and confirm it yourself).
+```
+
+All three are **read-only** — they analyze the current directory but never
+modify it. Anything an analyzer can't prove from the code becomes a
+`PQ-###` entry in `.specclaw/analysis/pending-questions.md` instead of a
+guess.
+
+This is phase 1 of a larger brownfield pipeline (clarifying open questions,
+capturing legacy behavior as replayable fixtures, generating a rebuild
+backlog, bootstrapping the target app, and replaying recorded behavior
+against the rebuild) — those phases aren't implemented yet.
 
 ## Configuration
 

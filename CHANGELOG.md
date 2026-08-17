@@ -4,6 +4,33 @@ All notable changes to specclaw are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] — 2026-08-17
+
+### Added
+- **Brownfield analysis toolchain (phase 1, experimental).** Three new
+  read-only commands for documenting an existing/legacy codebase before
+  migrating or rebuilding it: `/specclaw:bf-analyze` (stack, entry points,
+  dependencies → `codebase-report.md`), `/specclaw:bf-architecture` (layers,
+  data flow, integrations → `architecture.md`), and `/specclaw:bf-domain`
+  (business rules as permanent `DR-###` ids, a derived `functional-spec.md`,
+  and a proposed `module-map.md` partitioned into `MOD-###` modules — all
+  evidence-based, never directory-name guessing).
+- **`bf-analyst` subagent** (`agents/bf-analyst.md`) — read-only (Read/Grep/Glob
+  only), grounds every claim in a `file:line` citation, and raises a
+  `PQ-###` pending-question entry instead of guessing whenever it hits one
+  of six defined uncertainty triggers (T1–T6).
+- **`specclaw-bf-analysis-init`** and **`specclaw-bf-next-id`** bin scripts —
+  idempotent `.specclaw/analysis/` setup and permanent, never-reused id
+  allocation for `DR-`/`MOD-`/`PQ-` prefixes.
+- **Analysis templates** under `templates/analysis/` for all six documents
+  produced by the three commands.
+
+This is phase 1 of the brownfield pipeline only (the "read and record the
+legacy app" analysis step). Clarifying open questions, capturing legacy
+behavior as replayable fixtures, generating a rebuild backlog, bootstrapping
+a target app, and replaying recorded behavior against a rebuild are not yet
+implemented.
+
 ## [0.4.2] — 2026-05-24
 
 ### Fixed
